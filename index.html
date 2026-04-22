@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Date Request 💖</title>
+
+<style>
+  body {
+    margin: 0;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    background: #120018;
+    overflow: hidden;
+    color: white;
+  }
+
+  /* 🎧 START SCREEN */
+  #startScreen {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, #ff4d6d, #120018);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 999;
+    cursor: pointer;
+  }
+
+  #startScreen h1 {
+    font-size: 2em;
+  }
+
+  #startScreen p {
+    opacity: 0.8;
+  }
+
+  /* 🌌 BACKGROUND */
+  #bgPulse {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, #ff4d6d, #120018);
+    opacity: 0.25;
+    z-index: -3;
+  }
+
+  /* 🌠 STARS */
+  .star {
+    position: fixed;
+    width: 2px;
+    height: 2px;
+    background: white;
+    opacity: 0.6;
+    animation: floatStars linear infinite;
+    z-index: -2;
+  }
+
+  @keyframes floatStars {
+    from { transform: translateY(100vh); }
+    to { transform: translateY(-10vh); }
+  }
+
+  /* 🌊 VISUALIZER */
+  #waves {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 35%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    z-index: -1;
+  }
+
+  .bar {
+    width: 5px;
+    height: 10px;
+    background: #ff4d6d;
+    border-radius: 5px;
+  }
+
+  h1 { margin-top: 80px; }
+
+  button {
+    padding: 15px 30px;
+    font-size: 18px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  #yesBtn { background: #4CAF50; color: white; }
+  #noBtn { background: #f44336; color: white; position: absolute; }
+
+  img { border-radius: 15px; }
+
+  /* 🎆 FIREWORKS */
+  .firework {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: explode 1s ease-out forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  @keyframes explode {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(12); opacity: 0; }
+  }
+
+  /* 💌 FINAL MESSAGE */
+  #finalMessage {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    font-weight: bold;
+    color: white;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    z-index: 1000;
+    pointer-events: none;
+  }
+
+  /* 🚫 LOCK */
+  .locked * {
+    pointer-events: none !important;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- 🎧 START SCREEN -->
+<div id="startScreen" onclick="initAudio()">
+  <h1>💖 Tap Anywhere to Start 💖</h1>
+  <p>Music + Experience will begin</p>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="fastcar.mp3" type="audio/mpeg">
+</audio>
+
+<div id="bgPulse"></div>
+
+<h1>Can we have a date soon? 💖</h1>
+
+<img id="mainGif" src="cute.gif" width="300">
+
+<br><br>
+
+<button id="yesBtn" onclick="yesClicked()">Yes</button>
+<button id="noBtn">No</button>
+
+<div id="waves"></div>
+
+<div id="finalMessage">💖 See you soon! 💖</div>
+
+<script>
+let audioCtx, analyser, source, dataArray;
+let musicStarted = false;
+let noIndex = 0;
+let locked = false;
+
+const noTexts = ["No","Are you sure?","Please?","I’ll be sad","Last chance","Okay 😳"];
+
+/* 🌠 STARS */
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement("div");
+  s.className = "star";
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.top = Math.random() * 100 + "vh";
+  s.style.animationDuration = (3 + Math.random() * 6) + "s";
+  document.body.appendChild(s);
+}
+
+/* 🚀 START */
+function initAudio() {
+  document.getElementById("startScreen").style.display = "none";
+  startMusic();
+}
+
+/* 🎵 MUSIC */
+function startMusic() {
+  if (musicStarted) return;
+
+  const music = document.getElementById("bgMusic");
+  music.volume = 0.6;
+
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AudioContext();
+
+  source = audioCtx.createMediaElementSource(music);
+  analyser = audioCtx.createAnalyser();
+
+  analyser.fftSize = 128;
+  dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+  source.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  audioCtx.resume();
+  music.play();
+
+  createBars();
+  musicStarted = true;
+
+  animate();
+}
+
+/* 🌊 VISUALIZER */
+function createBars() {
+  const waves = document.getElementById("waves");
+
+  for (let i = 0; i < 64; i++) {
+    const b = document.createElement("div");
+    b.className = "bar";
+    waves.appendChild(b);
+  }
+}
+
+/* 🎧 LOOP */
+function animate() {
+  requestAnimationFrame(animate);
+
+  analyser.getByteFrequencyData(dataArray);
+
+  const bars = document.getElementsByClassName("bar");
+
+  let sum = 0;
+
+  for (let i = 0; i < bars.length; i++) {
+    let v = dataArray[i];
+    bars[i].style.height = v + "px";
+    sum += v;
+  }
+
+  document.getElementById("bgPulse").style.opacity = 0.2 + sum / 8000;
+}
+
+/* 💖 YES */
+function yesClicked() {
+  if (locked) return;
+  locked = true;
+
+  document.getElementById("mainGif").src = "happy.gif";
+  document.querySelector("h1").innerText = "💖 It's our moment 💖";
+
+  document.getElementById("yesBtn").remove();
+  document.getElementById("noBtn").remove();
+
+  spawnFinal();
+
+  setTimeout(() => {
+    document.getElementById("finalMessage").style.opacity = 1;
+  }, 3000);
+}
+
+/* 🎆 FIREWORKS */
+function spawnFinal() {
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      spawnFirework();
+    }, i * 40);
+  }
+}
+
+function spawnFirework() {
+  const f = document.createElement("div");
+  f.className = "firework";
+  f.style.left = Math.random() * 100 + "vw";
+  f.style.top = Math.random() * 100 + "vh";
+  f.style.background = randomColor();
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1000);
+}
+
+function randomColor() {
+  const colors = ["#ff4d6d","#ffd166","#06d6a0","#4cc9f0","#b5179e","#fff"];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+/* 😢 NO */
+document.getElementById("noBtn").addEventListener("click", () => {
+  if (locked) return;
+
+  const btn = document.getElementById("noBtn");
+
+  document.getElementById("mainGif").src = "sad.gif";
+
+  if (noIndex < noTexts.length - 1) noIndex++;
+
+  btn.innerText = noTexts[noIndex];
+
+  btn.style.left = Math.random() * (window.innerWidth - 100) + "px";
+  btn.style.top = Math.random() * (window.innerHeight - 100) + "px";
+});
+</script>
+
+</body>
+</html>
